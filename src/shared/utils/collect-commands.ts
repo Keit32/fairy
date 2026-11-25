@@ -1,5 +1,5 @@
 import { env } from "@config/env.js";
-import { generalCommands } from "@features/general/commands.js";
+import { featuresCommands } from "@features/commands.js";
 import type { CommandsCollection } from "@shared/types/commands.js";
 import { testCommands } from "@test/commands.js";
 import {
@@ -7,7 +7,7 @@ import {
 	type RESTPostAPIChatInputApplicationCommandsJSONBody,
 } from "discord.js";
 
-const combinedCommands = [...generalCommands];
+const combinedCommands = [...featuresCommands];
 const allCommands =
 	env.ENVIRONMENT === "development"
 		? [...combinedCommands, ...testCommands]

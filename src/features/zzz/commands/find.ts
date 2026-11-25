@@ -1,7 +1,7 @@
 import type { SlashCommand } from "@shared/types/commands.js";
 import { SlashCommandBuilder } from "discord.js";
 
-export const zzzFindUserCommand: SlashCommand = {
+export const zzzFindCommand: SlashCommand = {
 	data: new SlashCommandBuilder()
 		.setName("zzz")
 		.setDescription("Commands related to Zenless Zone Zero")
