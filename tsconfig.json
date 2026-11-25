@@ -11,6 +11,7 @@
 			"@/*": ["./src/*"],
 			"@test/*": ["./src/test/*"],
 			"@features/*": ["./src/features/*"],
+			"@db/*": ["./src/shared/db/*"],
 			"@shared/*": ["./src/shared/*"],
 			"@config/*": ["./src/shared/config/*"],
 			"@handlers/*": ["./src/shared/handlers/*"],
