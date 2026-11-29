@@ -52,11 +52,7 @@ export const userGameUids = pgTable(
 			.notNull(),
 	},
 	(table) => [
-		uniqueIndex("user_game_uids_user_game_uid_idx").on(
-			table.userId,
-			table.game,
-			table.uid,
-		),
+		uniqueIndex("user_game_uids_user_game_uid_idx").on(table.game, table.uid),
 	],
 );
 

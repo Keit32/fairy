@@ -5,6 +5,6 @@ import { users } from "./schema.js";
 
 // Disable prefetch as it is not supported for "Transaction" pool mode
 const client = postgres(env.DATABASE_URL, { prepare: false });
-const db = drizzle({ client });
+export const db = drizzle({ client });
 
 await db.select().from(users);
