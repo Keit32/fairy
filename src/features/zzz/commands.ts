@@ -1,5 +1,4 @@
 import type { CommandsList } from "@shared/types/commands.js";
-import { zzzAddCommand } from "./commands/add.js";
-import { zzzFindCommand } from "./commands/find.js";
+import { zzzProfileCommand } from "./commands/profile.js";
 
-export const zzzCommands: CommandsList = [zzzFindCommand, zzzAddCommand];
+export const zzzCommands: CommandsList = [zzzProfileCommand];

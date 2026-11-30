@@ -1,6 +1,6 @@
 import type { EmbedOptions } from "@shared/types/embed-options.js";
-import pkg from "@/../package.json" with { type: "json" };
 import type { PingInfo } from "@/features/general/types/ping.js";
+import { pkg_version } from "./env.js";
 
 export const FAIRY_COLORS = {
 	primary: "#00A2FF" as const,
@@ -9,7 +9,7 @@ export const FAIRY_COLORS = {
 };
 
 export const FAIRY_STRINGS = {
-	footerText: `Fairy v${pkg.version}`,
+	footerText: `Fairy v${pkg_version}`,
 };
 
 export const FAIRY_URLS = {
