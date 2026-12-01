@@ -19,3 +19,4 @@ await rest.put(Routes.applicationGuildCommands(clientId, guildId), {
 });
 
 console.log(`Registered ${commands.length} guild command(s).`);
+process.exit(0);
