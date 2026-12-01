@@ -1,13 +1,8 @@
+import { presentZZZProfiles } from "@features/zzz/ui/profile-select.js";
 import { buildProfilePayload, parseZZZUID } from "@features/zzz/utils.js";
 import { getGameProfilesByUser, getOrCreateUser } from "@shared/db/queries.js";
 import type { SlashSubcommand } from "@shared/types/commands.js";
 import { UserFacingError } from "@shared/types/users.js";
-import {
-	ActionRowBuilder,
-	ComponentType,
-	StringSelectMenuBuilder,
-	StringSelectMenuOptionBuilder,
-} from "discord.js";
 
 export const profileViewSubcommand: SlashSubcommand = {
 	data: (subcommand) =>
@@ -43,58 +38,7 @@ export const profileViewSubcommand: SlashSubcommand = {
 			return;
 		}
 
-		const [firstProfile] = profiles;
-		if (!firstProfile) return;
-
-		const initialPayload = await buildProfilePayload(firstProfile.uid);
-
-		if (profiles.length === 1) {
-			await interaction.editReply(initialPayload);
-			return;
-		}
-
-		const buildSelectRow = (selectedUid: string) =>
-			new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
-				new StringSelectMenuBuilder()
-					.setCustomId("zzz_profile_select")
-					.setPlaceholder("Switch ZZZ profile")
-					.addOptions(
-						profiles.slice(0, 25).map((p) =>
-							new StringSelectMenuOptionBuilder()
-								.setLabel(`${p.uid} (${p.region})`)
-								.setValue(p.uid)
-								.setDefault(p.uid === selectedUid),
-						),
-					),
-			);
-
-		const message = await interaction.editReply({
-			...initialPayload,
-			components: [buildSelectRow(firstProfile.uid)],
-		});
-
-		const collector = message.createMessageComponentCollector({
-			componentType: ComponentType.StringSelect,
-			time: 60_000,
-			filter: (i) => i.user.id === interaction.user.id,
-		});
-
-		collector.on("collect", async (selectInteraction) => {
-			const chosenUid = selectInteraction.values[0];
-			if (!chosenUid) return;
-
-			await selectInteraction.deferUpdate();
-			const nextPayload = await buildProfilePayload(chosenUid);
-
-			await selectInteraction.editReply({
-				...nextPayload,
-				components: [buildSelectRow(chosenUid)],
-			});
-		});
-
-		collector.on("end", async () => {
-			await interaction.editReply({ components: [] }).catch(() => {});
-		});
+		await presentZZZProfiles(interaction, profiles);
 	},
 	async autocomplete(interaction) {
 		const focused = interaction.options.getFocused();

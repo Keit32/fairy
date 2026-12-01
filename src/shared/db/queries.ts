@@ -1,6 +1,6 @@
 import type { Game } from "@shared/types/games.js";
+import { type DiscordId, UserFacingError } from "@shared/types/users.js";
 import { and, eq } from "drizzle-orm";
-import { UserFacingError } from "../types/users.js";
 import { db } from "./index.js";
 import {
 	type NewGameProfile,
@@ -8,6 +8,16 @@ import {
 	userGameProfiles,
 	users,
 } from "./schema.js";
+
+export async function getUser(discordId: DiscordId) {
+	const [existing] = await db
+		.select()
+		.from(users)
+		.where(eq(users.discordId, discordId))
+		.limit(1);
+
+	return existing;
+}
 
 export async function getOrCreateUser(user: NewUser) {
 	const [created] = await db
@@ -27,20 +37,6 @@ export async function getOrCreateUser(user: NewUser) {
 	if (!existing) throw new Error("User not found after conflict");
 
 	return existing;
-}
-
-export async function getGameProfileByUid(game: Game, uid: string) {
-	const [profile] = await db
-		.select({
-			id: userGameProfiles.userId,
-			game: userGameProfiles.game,
-			uid: userGameProfiles.uid,
-		})
-		.from(userGameProfiles)
-		.where(and(eq(userGameProfiles.game, game), eq(userGameProfiles.uid, uid)))
-		.limit(1);
-
-	return profile;
 }
 
 export async function getGameProfilesByUser(userId: number, game: Game) {

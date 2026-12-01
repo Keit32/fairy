@@ -53,21 +53,36 @@ export async function handleInteraction(
 	try {
 		await command.execute(interaction);
 	} catch (error) {
-		logger.error(
-			{
-				err: error,
-				commandName: interaction.commandName,
-				userId: interaction.user.id,
-				guildId: interaction.guildId,
-			},
-			"Failed to execute command.",
-		);
+		const isUserError = error instanceof UserFacingError;
 
-		const errorMessage =
-			error instanceof UserFacingError ? error.message : undefined;
+		if (isUserError) {
+			logger.warn(
+				{
+					reason: error.message,
+					commandName: interaction.commandName,
+					userId: interaction.user.id,
+					guildId: interaction.guildId,
+				},
+				"Command rejected with user-facing error.",
+			);
+		} else {
+			logger.error(
+				{
+					err: error,
+					commandName: interaction.commandName,
+					userId: interaction.user.id,
+					guildId: interaction.guildId,
+				},
+				"Failed to execute command.",
+			);
+		}
 
 		const errorResponse: InteractionReplyOptions = {
-			embeds: [createEmbed(commandExecutionErrorEmbed(errorMessage))],
+			embeds: [
+				createEmbed(
+					commandExecutionErrorEmbed(isUserError ? error.message : undefined),
+				),
+			],
 			flags: MessageFlags.Ephemeral,
 			allowedMentions: { parse: [] },
 		};
