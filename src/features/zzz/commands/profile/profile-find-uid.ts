@@ -1,5 +1,4 @@
-import { getZZZProfile } from "@features/zzz/queries.js";
-import { parseZZZUID } from "@features/zzz/utils.js";
+import { buildProfilePayload, parseZZZUID } from "@features/zzz/utils.js";
 import type { SlashSubcommand } from "@shared/types/commands.js";
 import { UserFacingError } from "@/shared/types/users.js";
 
@@ -19,16 +18,8 @@ export const profileFindUIDSubcommand: SlashSubcommand = {
 		if (!uidOption) throw new UserFacingError("UID is a required parameter!");
 		const uid = parseZZZUID(uidOption);
 
-		const profile = await getZZZProfile(uid);
-		const msg = {
-			uid: profile.uid,
-			region: profile.region,
-			nickname: profile.PlayerInfo.SocialDetail.ProfileDetail.Nickname,
-			level: profile.PlayerInfo.SocialDetail.ProfileDetail.Level,
-			uid2: profile.PlayerInfo.SocialDetail.ProfileDetail.Uid,
-			desc: profile.PlayerInfo.SocialDetail.Desc,
-		};
+		const payload = await buildProfilePayload(uid);
 
-		await interaction.editReply({ content: JSON.stringify(msg) });
+		await interaction.editReply({ content: JSON.stringify(payload) });
 	},
 };
