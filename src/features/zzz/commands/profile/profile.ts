@@ -17,6 +17,8 @@ export const zzzProfileCommand: SlashCommand = {
 		.setName("zzz")
 		.setDescription("Commands related to Zenless Zone Zero")
 		.addSubcommandGroup((group) => {
+			group.setName("profile").setDescription("ZZZ profile related commands");
+
 			for (const subcommand of Object.values(subcommands))
 				group.addSubcommand(subcommand.data);
 
