@@ -1,9 +1,9 @@
-import { ZZZUIDSchema } from "@features/zzz/types.js";
 import type { SlashCommand } from "@shared/types/commands.js";
 import { SlashCommandBuilder } from "discord.js";
 import { profileAddSubcommand } from "./profile-add.js";
 import { profileFindUIDSubcommand } from "./profile-find-uid.js";
 import { profileFindUserSubcommand } from "./profile-find-user.js";
+import { profileViewSubcommand } from "./profile-view.js";
 
 export const zzzProfileCommand: SlashCommand = {
 	data: new SlashCommandBuilder()
@@ -13,6 +13,7 @@ export const zzzProfileCommand: SlashCommand = {
 			group
 				.setName("profile")
 				.setDescription("ZZZ profile related commands")
+				.addSubcommand(profileViewSubcommand.data)
 				.addSubcommand(profileAddSubcommand.data)
 				.addSubcommand(profileFindUIDSubcommand.data)
 				.addSubcommand(profileFindUserSubcommand.data),
@@ -23,14 +24,20 @@ export const zzzProfileCommand: SlashCommand = {
 		const subcommand = interaction.options.getSubcommand();
 		const group = interaction.options.getSubcommandGroup();
 
-		// const user = interaction.options.getUser("user");
-		const uid = interaction.options.getString("uid");
-		const uidParsed = ZZZUIDSchema.safeParse(uid);
+		if (group === "profile" && subcommand === "view") {
+			await profileViewSubcommand.execute(interaction);
+		} else if (group === "profile" && subcommand === "add") {
+			await profileAddSubcommand.execute(interaction);
+		} else if (group === "profile" && subcommand === "find-uid") {
+			await profileFindUIDSubcommand.execute(interaction);
+		}
+	},
+	async autocomplete(interaction) {
+		const group = interaction.options.getSubcommandGroup();
+		const subcommand = interaction.options.getSubcommand();
 
-		if (group === "profile" && subcommand === "find-uid") {
-			if (!uidParsed.success) throw new Error("Wrong UID Format!");
-
-			profileFindUIDSubcommand.execute(interaction, uidParsed.data);
+		if (group === "profile" && subcommand === "view") {
+			await profileViewSubcommand.autocomplete?.(interaction);
 		}
 	},
 };

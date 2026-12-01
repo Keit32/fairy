@@ -13,3 +13,12 @@ export const discordIdSchema = z
 			return false;
 		}
 	}, "Invalid 64-bit Discord Snowflake");
+
+export type DiscordId = z.infer<typeof discordIdSchema>;
+
+export class UserFacingError extends Error {
+	constructor(message: string) {
+		super(message);
+		this.name = "UserFacingError";
+	}
+}

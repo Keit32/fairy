@@ -1,4 +1,5 @@
 import type {
+	AutocompleteInteraction,
 	ChatInputCommandInteraction,
 	Collection,
 	SlashCommandBuilder,
@@ -15,16 +16,15 @@ export type SlashCommandData =
 export type SlashCommand = {
 	data: SlashCommandData;
 	execute: (interaction: ChatInputCommandInteraction) => Promise<void>;
+	autocomplete?: (interaction: AutocompleteInteraction) => Promise<void>;
 };
 
-export type SlashSubcommand<T extends unknown[] = []> = {
+export type SlashSubcommand = {
 	data: (
 		subcommand: SlashCommandSubcommandBuilder,
 	) => SlashCommandSubcommandBuilder;
-	execute: (
-		interaction: ChatInputCommandInteraction,
-		...args: T
-	) => Promise<void>;
+	execute: (interaction: ChatInputCommandInteraction) => Promise<void>;
+	autocomplete?: (interaction: AutocompleteInteraction) => Promise<void>;
 };
 
 export type CommandsCollection = Collection<string, SlashCommand>;

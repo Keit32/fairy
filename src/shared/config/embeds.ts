@@ -1,5 +1,5 @@
-import type { EmbedOptions } from "@shared/types/embed-options.js";
 import type { PingInfo } from "@/features/general/types/ping.js";
+import type { EmbedOptions } from "@/shared/types/embeds.js";
 import { pkg_version } from "./env.js";
 
 export const FAIRY_COLORS = {
@@ -17,12 +17,14 @@ export const FAIRY_URLS = {
 		"https://raw.githubusercontent.com/Keit32/fairy/main/src/assets/NPC_Fairy.webp",
 };
 
-export const commandExecutionErrorEmbed: EmbedOptions = {
+export const commandExecutionErrorEmbed = (
+	errorMsg: string = "There was an error while executing this command!",
+): EmbedOptions => ({
 	title: "FAIRY // COMMAND_EXECUTION_ERROR",
-	description: "There was an error while executing this command!",
+	description: errorMsg,
 	color: FAIRY_COLORS.critical,
 	timestamp: new Date(),
-};
+});
 
 export const pingCommandEmbed = (pingInfo: PingInfo): EmbedOptions => ({
 	color: pingInfo.color,

@@ -3,6 +3,7 @@ import {
 	FAIRY_STRINGS,
 	FAIRY_URLS,
 } from "@shared/config/embeds.js";
+import { type APIEmbedField, EmbedBuilder } from "discord.js";
 import {
 	type AuthorInput,
 	type EmbedAuthorOptions,
@@ -11,8 +12,7 @@ import {
 	type EmbedOptions,
 	embedOptionsSchema,
 	type FooterInput,
-} from "@shared/types/embed-options.js";
-import { type APIEmbedField, EmbedBuilder } from "discord.js";
+} from "@/shared/types/embeds.js";
 
 const buildAuthor = (authorOptions: EmbedAuthorOptions): AuthorInput => {
 	const author: AuthorInput = { name: authorOptions.name };

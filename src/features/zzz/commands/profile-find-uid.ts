@@ -1,7 +1,9 @@
 import { getZZZProfile } from "@features/zzz/queries.js";
+import { parseZZZUID } from "@features/zzz/utils.js";
 import type { SlashSubcommand } from "@shared/types/commands.js";
+import { UserFacingError } from "@/shared/types/users.js";
 
-export const profileFindUIDSubcommand: SlashSubcommand<[string]> = {
+export const profileFindUIDSubcommand: SlashSubcommand = {
 	data: (subcommand) =>
 		subcommand
 			.setName("find-uid")
@@ -12,7 +14,11 @@ export const profileFindUIDSubcommand: SlashSubcommand<[string]> = {
 					.setDescription("Target UID for search")
 					.setRequired(true),
 			),
-	async execute(interaction, uid) {
+	async execute(interaction) {
+		const uidOption = interaction.options.getString("uid");
+		if (!uidOption) throw new UserFacingError("UID is a required parameter!");
+		const uid = parseZZZUID(uidOption);
+
 		const profile = await getZZZProfile(uid);
 		const msg = {
 			uid: profile.uid,
