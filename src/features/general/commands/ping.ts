@@ -1,4 +1,4 @@
-import { pingCommandEmbed } from "@config/embeds.js";
+import { pingCommandEmbed } from "@features/general/embeds.js";
 import type { PingInfo } from "@features/general/types/ping.js";
 import {
 	getCalculatedEvaluation,

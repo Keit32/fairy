@@ -1,4 +1,4 @@
-import { FAIRY_COLORS } from "@config/embeds.js";
+import { FAIRY_COLORS } from "@config/config.js";
 import { FAIRY_MASTER } from "@config/users.js";
 import { LOW_LATENCY, MODERATE_LATENCY } from "@features/general/types/ping.js";
 
