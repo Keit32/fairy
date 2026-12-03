@@ -1,10 +1,12 @@
 import type { Game } from "@shared/types/games.js";
 import { type DiscordId, UserFacingError } from "@shared/types/users.js";
-import { and, eq } from "drizzle-orm";
+import { and, eq, gt, lte } from "drizzle-orm";
 import { db } from "./index.js";
 import {
 	type NewGameProfile,
+	type NewPendingVerification,
 	type NewUser,
+	pendingVerifications,
 	userGameProfiles,
 	users,
 } from "./schema.js";
@@ -71,4 +73,45 @@ export async function insertGameProfile(profile: NewGameProfile) {
 	}
 
 	return created;
+}
+
+export async function getOrCreatePendingVerification(
+	data: NewPendingVerification,
+) {
+	const now = new Date();
+
+	const [result] = await db
+		.insert(pendingVerifications)
+		.values(data)
+		.onConflictDoUpdate({
+			target: [pendingVerifications.game, pendingVerifications.uid],
+			set: {
+				userId: data.userId,
+				region: data.region,
+				token: data.token,
+				expiresAt: data.expiresAt,
+			},
+			setWhere: lte(pendingVerifications.expiresAt, now),
+		})
+		.returning();
+
+	if (result) return result;
+
+	const [existing] = await db
+		.select()
+		.from(pendingVerifications)
+		.where(
+			and(
+				eq(pendingVerifications.game, data.game),
+				eq(pendingVerifications.uid, data.uid),
+				gt(pendingVerifications.expiresAt, new Date()),
+			),
+		)
+		.limit(1);
+
+	if (!existing) {
+		throw new Error("Could not retrieve pending verification");
+	}
+
+	return existing;
 }

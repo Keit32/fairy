@@ -1,4 +1,10 @@
-import { enkaAPI } from "@/shared/api/enka/client.js";
+import {
+	ENKA_ERROR_MESSAGES,
+	enkaAPI,
+	isEnkaErrorCode,
+} from "@shared/api/enka/client.js";
+import { UserFacingError } from "@shared/types/users.js";
+import { isAxiosError } from "axios";
 import type { ZZZUID } from "./types.js";
 
 interface GetZZZProfileResponse {
@@ -116,7 +122,56 @@ export interface TitleInfo {
 }
 
 export async function getZZZProfile(uid: ZZZUID) {
-	const response = await enkaAPI.get<GetZZZProfileResponse>(`/zzz/uid/${uid}`);
+	try {
+		const response = await enkaAPI.get<GetZZZProfileResponse>(
+			`/zzz/uid/${uid}`,
+		);
 
-	return response.data;
+		return response.data;
+	} catch (error: unknown) {
+		if (!isAxiosError<{ code?: string }>(error)) {
+			throw error;
+		}
+
+		const code = error.response?.data?.code;
+
+		if (code && isEnkaErrorCode(code)) {
+			throw new UserFacingError(ENKA_ERROR_MESSAGES[code]);
+		}
+
+		switch (error.response?.status) {
+			case 404:
+				// Cannot distinguish not_found from profile_unavailable
+				// without the API's error code.
+				throw new UserFacingError(
+					"The requested player profile could not be retrieved.",
+				);
+
+			case 424:
+				throw new UserFacingError(ENKA_ERROR_MESSAGES.maintenance);
+
+			case 429:
+				throw new UserFacingError(ENKA_ERROR_MESSAGES.upstream_busy);
+
+			case 500:
+				throw new UserFacingError(ENKA_ERROR_MESSAGES.upstream_fail);
+
+			case 503:
+				throw new UserFacingError(
+					"FAIRY is temporarily experiencing internal issues. Please try again later.",
+				);
+
+			case 504:
+				throw new UserFacingError(ENKA_ERROR_MESSAGES.upstream_timeout);
+
+			default:
+				// Axios timeout without an HTTP response.
+				if (error.code === "ECONNABORTED" || error.code === "ETIMEDOUT") {
+					throw new UserFacingError(ENKA_ERROR_MESSAGES.upstream_timeout);
+				}
+
+				// Preserve unexpected errors for your global error handler.
+				throw error;
+		}
+	}
 }

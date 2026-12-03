@@ -54,6 +54,25 @@ export const userGameProfiles = pgTable(
 	],
 );
 
+export const pendingVerifications = pgTable(
+	"pending_verifications",
+	{
+		id: serial().primaryKey(),
+		userId: integer("user_id")
+			.notNull()
+			.references(() => users.id, { onDelete: "cascade" }),
+		game: gameEnum("game").notNull(),
+		uid: text("uid").notNull(),
+		region: text("region").notNull(),
+		token: text("token").notNull(),
+		expiresAt: timestamp().notNull(),
+		createdAt: timestamp().defaultNow().notNull(),
+	},
+	(table) => [
+		uniqueIndex("pending_verifications_game_uid_idx").on(table.game, table.uid),
+	],
+);
+
 export const userSelectSchema = createSelectSchema(users);
 
 export const userInsertSchema = createInsertSchema(users, {
@@ -84,9 +103,23 @@ export const userGameProfileInsertSchema = createInsertSchema(
 	updatedAt: true,
 });
 
+export const pendingVerificationSchema =
+	createSelectSchema(pendingVerifications);
+export const pendingVerificationInsertSchema = createInsertSchema(
+	pendingVerifications,
+).omit({
+	id: true,
+	createdAt: true,
+});
+
 export type User = z.infer<typeof userSelectSchema>;
 export type NewUser = z.infer<typeof userInsertSchema>;
 export type UpdateUser = z.infer<typeof userUpdateSchema>;
 
 export type GameProfile = z.infer<typeof userGameProfileSelectSchema>;
 export type NewGameProfile = z.infer<typeof userGameProfileInsertSchema>;
+
+export type PendingVerification = z.infer<typeof pendingVerifications>;
+export type NewPendingVerification = z.infer<
+	typeof pendingVerificationInsertSchema
+>;
