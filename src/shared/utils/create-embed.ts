@@ -2,7 +2,8 @@ import {
 	FAIRY_COLORS,
 	FAIRY_STRINGS,
 	FAIRY_URLS,
-} from "@shared/config/embeds.js";
+} from "@shared/config/config.js";
+import { type APIEmbedField, EmbedBuilder } from "discord.js";
 import {
 	type AuthorInput,
 	type EmbedAuthorOptions,
@@ -11,8 +12,7 @@ import {
 	type EmbedOptions,
 	embedOptionsSchema,
 	type FooterInput,
-} from "@shared/types/embed-options.js";
-import { type APIEmbedField, EmbedBuilder } from "discord.js";
+} from "@/shared/types/embeds.js";
 
 const buildAuthor = (authorOptions: EmbedAuthorOptions): AuthorInput => {
 	const author: AuthorInput = { name: authorOptions.name };
@@ -70,7 +70,7 @@ export function createEmbed(options?: EmbedOptions): EmbedBuilder {
 	} else
 		embed.setFooter({
 			text: FAIRY_STRINGS.footerText,
-			iconURL: FAIRY_URLS.footerIconUrl,
+			iconURL: FAIRY_URLS.fairyIconUrl,
 		});
 
 	if (parsed.fields !== undefined) {

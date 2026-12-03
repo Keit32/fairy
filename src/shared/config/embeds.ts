@@ -1,21 +1,11 @@
-import type { EmbedOptions } from "@shared/types/embed-options.js";
-import pkg from "@/../package.json" with { type: "json" };
+import type { EmbedOptions } from "@/shared/types/embeds.js";
+import { FAIRY_COLORS } from "./config.js";
 
-export const FAIRY_COLORS = {
-	primary: "#00A2FF" as const,
-	warning: "#FFB000" as const,
-	critical: "#FF2E55" as const,
-};
-
-export const FAIRY_STRINGS = {
-	footerText: `Fairy v${pkg.version}`,
-};
-
-export const FAIRY_URLS = {
-	footerIconUrl:
-		"https://raw.githubusercontent.com/Keit32/fairy/main/src/assets/NPC_Fairy.webp",
-};
-
-export const commandExecutionErrorEmbed: EmbedOptions = {
+export const commandExecutionErrorEmbed = (
+	errorMsg: string = "There was an error while executing this command!",
+): EmbedOptions => ({
+	title: "FAIRY // COMMAND_EXECUTION_ERROR",
+	description: errorMsg,
 	color: FAIRY_COLORS.critical,
-};
+	timestamp: new Date(),
+});
