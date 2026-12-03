@@ -1,9 +1,9 @@
-export type USER_POSITION = "Chief" | "Administrator" | "Moderator" | "User";
+import type { UserPosition } from "@shared/types/users.js";
 
 interface VoidHunterUser {
 	id: string;
 	name: string;
-	position: USER_POSITION;
+	position: UserPosition;
 }
 
 export const FAIRY_MASTER: VoidHunterUser = {
